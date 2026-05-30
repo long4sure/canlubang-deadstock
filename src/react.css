@@ -1,0 +1,143 @@
+.logo-button,
+.nav-button,
+.link-button,
+.cd-dropdown button,
+.detail-gallery-thumb {
+  background: none;
+  border: 0;
+}
+
+.logo-button {
+  cursor: pointer;
+}
+
+.cd-dropdown button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  letter-spacing: 1.5px;
+  color: var(--worn);
+  padding: 0.4rem 1.2rem;
+  text-decoration: none;
+  transition: all 0.15s;
+}
+
+.cd-dropdown button:hover {
+  background: var(--ghost);
+  color: var(--tape);
+}
+
+.reverse-runner {
+  animation-direction: reverse;
+}
+
+.toast-visible {
+  z-index: 9000;
+}
+
+.detail-title {
+  font-size: 2rem;
+}
+
+.muted-detail-tag {
+  color: var(--faded);
+  border-color: var(--worn);
+}
+
+.stock-detail-tag {
+  color: var(--tape);
+  border-color: var(--tape);
+}
+
+.seller-detail-text {
+  font-family: var(--font-type);
+  font-size: 0.82rem;
+  color: var(--ghost);
+}
+
+.pending-card a {
+  color: var(--tape);
+  font-family: var(--font-type);
+  font-size: 0.7rem;
+}
+
+.pending-desc {
+  font-style: italic;
+}
+
+.admin-name-cell {
+  font-family: var(--font-display);
+  letter-spacing: 1px;
+  max-width: 160px;
+}
+
+.admin-price-cell {
+  color: var(--rust) !important;
+  font-family: var(--font-display) !important;
+}
+
+.my-listing-main {
+  flex: 1;
+}
+
+.my-listing-name {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  letter-spacing: 1px;
+  margin: 0;
+}
+
+.delete-mark {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  letter-spacing: 2px;
+}
+
+.react-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 8000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(13, 11, 8, 0.72);
+}
+
+.react-modal-backdrop .modal-dialog {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 800px);
+}
+
+.react-modal-backdrop .modal-sm {
+  width: min(100%, 360px);
+}
+
+.modal-click-catcher {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+}
+
+.photo-slot {
+  width: 100%;
+}
+
+.slot-remove {
+  line-height: 1;
+}
+
+@media (max-width: 991px) {
+  .cd-nav .navbar-collapse {
+    display: none !important;
+  }
+
+  .cd-nav .navbar-collapse.show {
+    display: flex !important;
+  }
+}
