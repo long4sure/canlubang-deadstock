@@ -68,12 +68,16 @@ export default function App() {
 
   const loadAdmin = async () => {
     if (!user?.isAdmin) {
-      showToast('Admin access only.');
+      showToast('Admin access only. Promote this account in Supabase profiles first.');
       navigate('home');
       return;
     }
-    setPending(await productRepository.getPending());
-    setInventory(await productRepository.getAll());
+    const [pendingRows, inventoryRows] = await Promise.all([
+      productRepository.getPending(),
+      productRepository.getAll(),
+    ]);
+    setPending(pendingRows);
+    setInventory(inventoryRows);
   };
 
   const loadMyListings = async () => {
@@ -161,8 +165,8 @@ export default function App() {
   };
 
   const verifyOtp = async (token) => {
-    if (token.length !== 6) {
-      setAuthError('Enter the 6-digit code.');
+    if (token.length < 6 || token.length > 8) {
+      setAuthError('Enter the verification code from your email.');
       return;
     }
     setAuthLoading(true);
@@ -220,14 +224,26 @@ export default function App() {
   };
 
   const approveSubmission = async (id) => {
-    await productRepository.update(id, { status: 'approved' });
+    const approved = await productRepository.update(id, { status: 'approved' });
+    if (!approved) {
+      showToast('Approval failed. Make sure your profile role is admin in Supabase.');
+      return;
+    }
+    setPending((current) => current.filter((product) => product.id !== id));
+    setInventory((current) => [approved, ...current.filter((product) => product.id !== id)]);
+    setProducts((current) => [approved, ...current.filter((product) => product.id !== id)]);
     showToast('Listing approved and live.');
     await loadAdmin();
     await loadShop();
   };
 
   const rejectSubmission = async (id) => {
-    await productRepository.update(id, { status: 'rejected' });
+    const rejected = await productRepository.update(id, { status: 'rejected' });
+    if (!rejected) {
+      showToast('Reject failed. Make sure your profile role is admin in Supabase.');
+      return;
+    }
+    setPending((current) => current.filter((product) => product.id !== id));
     showToast('Listing rejected.');
     await loadAdmin();
   };

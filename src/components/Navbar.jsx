@@ -32,9 +32,9 @@ export function Navbar({ user, search, onNavigate, onSearch, onFilter, onLogout 
           <div className="cd-nav-links">
             <button className="cd-link nav-button" onClick={() => go('home')}>SHOP</button>
             <button className="cd-link nav-button" onClick={() => go('sell')}>SELL</button>
-            <button className="cd-link nav-button" onClick={() => go('admin')}>ADMIN</button>
+            {user?.isAdmin && <button className="cd-link nav-button" onClick={() => go('admin')}>ADMIN</button>}
             <div className="cd-dropdown-wrap">
-              <button className="cd-link nav-button">FILTER v</button>
+              <button className="cd-link nav-button">FILTER</button>
               <div className="cd-dropdown">
                 {categories.map((category) => (
                   <button key={category} onClick={() => filter(category)}>
@@ -56,7 +56,7 @@ export function Navbar({ user, search, onNavigate, onSearch, onFilter, onLogout 
               />
             </div>
             <button className={`cd-auth-btn ${user ? 'logged-in' : ''}`} onClick={handleAuth}>
-              {user ? `${user.displayName.toUpperCase()} v` : 'LOG IN'}
+              {user ? user.displayName.toUpperCase() : 'LOG IN'}
             </button>
           </div>
         </div>

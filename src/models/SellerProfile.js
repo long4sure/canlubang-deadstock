@@ -1,5 +1,3 @@
-import { config } from '../config';
-
 export class SellerProfile {
   constructor({ id, email, full_name = '', role = 'seller' }) {
     this.id = id;
@@ -9,7 +7,7 @@ export class SellerProfile {
   }
 
   get isAdmin() {
-    return this.role === 'admin' || this.email === config.adminEmail;
+    return this.role === 'admin';
   }
 
   get displayName() {
