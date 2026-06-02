@@ -25,6 +25,7 @@ export default function App() {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [pending, setPending] = useState([]);
   const [inventory, setInventory] = useState([]);
+  const [sellers, setSellers] = useState([]);
   const [myListings, setMyListings] = useState([]);
   const [adminTab, setAdminTab] = useState('pending');
   const [user, setUser] = useState(null);
@@ -72,12 +73,14 @@ export default function App() {
       navigate('home');
       return;
     }
-    const [pendingRows, inventoryRows] = await Promise.all([
+    const [pendingRows, inventoryRows, sellerRows] = await Promise.all([
       productRepository.getPending(),
       productRepository.getAll(),
+      authRepository.getSellers(),
     ]);
     setPending(pendingRows);
     setInventory(inventoryRows);
+    setSellers(sellerRows);
   };
 
   const loadMyListings = async () => {
@@ -195,10 +198,25 @@ export default function App() {
   };
 
   const submitListing = async (payload) => {
+    if (!user?.isApprovedSeller) {
+      showToast('Your seller account is still waiting for admin approval.');
+      return false;
+    }
     const result = await productRepository.create(payload);
     if (!result) return false;
     navigate('submitted');
     return true;
+  };
+
+  const markListingSold = async (id) => {
+    const soldListing = await productRepository.update(id, { stock: 0 });
+    if (!soldListing) {
+      showToast('Could not mark this piece as sold.');
+      return;
+    }
+    setMyListings((current) => current.map((product) => (product.id === id ? soldListing : product)));
+    setProducts((current) => current.map((product) => (product.id === id ? soldListing : product)));
+    showToast('Piece marked as sold.');
   };
 
   const saveProduct = async (id, data) => {
@@ -248,6 +266,26 @@ export default function App() {
     await loadAdmin();
   };
 
+  const approveSeller = async (id) => {
+    const approvedSeller = await authRepository.updateSellerStatus(id, 'approved');
+    if (!approvedSeller) {
+      showToast('Could not approve seller.');
+      return;
+    }
+    setSellers((current) => current.map((seller) => (seller.id === id ? approvedSeller : seller)));
+    showToast('Seller approved.');
+  };
+
+  const suspendSeller = async (id) => {
+    const suspendedSeller = await authRepository.updateSellerStatus(id, 'suspended');
+    if (!suspendedSeller) {
+      showToast('Could not suspend seller.');
+      return;
+    }
+    setSellers((current) => current.map((seller) => (seller.id === id ? suspendedSeller : seller)));
+    showToast('Seller suspended.');
+  };
+
   return (
     <>
       <div className="grain" aria-hidden="true" />
@@ -271,19 +309,22 @@ export default function App() {
         {view === 'detail' && <ProductDetail product={selectedProduct} onBack={() => navigate('home')} />}
         {view === 'auth' && <AuthView onLogin={login} onSignup={signup} onVerifyOtp={verifyOtp} onResendOtp={resendOtp} pendingEmail={pendingEmail} error={authError} loading={authLoading} />}
         {view === 'sell' && <SellView user={user} onAuth={() => navigate('auth')} onSubmit={submitListing} onToast={showToast} />}
-        {view === 'mylistings' && <MyListingsView listings={myListings} onSell={() => navigate('sell')} />}
+        {view === 'mylistings' && <MyListingsView listings={myListings} onSell={() => navigate('sell')} onMarkSold={markListingSold} />}
         {view === 'submitted' && <SubmittedView onHome={() => navigate('home')} onListings={() => navigate('mylistings')} />}
         {view === 'admin' && user?.isAdmin && (
           <AdminView
             activeTab={adminTab}
             pending={pending}
             inventory={inventory}
+            sellers={sellers}
             onTab={setAdminTab}
             onAdd={() => setProductModal({ open: true, product: null })}
             onEdit={(product) => setProductModal({ open: true, product })}
             onDelete={setDeleteTarget}
             onApprove={approveSubmission}
             onReject={rejectSubmission}
+            onApproveSeller={approveSeller}
+            onSuspendSeller={suspendSeller}
           />
         )}
       </main>

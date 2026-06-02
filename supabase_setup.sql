@@ -12,8 +12,13 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   email       TEXT NOT NULL,
   full_name   TEXT DEFAULT '',
   role        TEXT DEFAULT 'seller' CHECK (role IN ('seller', 'admin')),
+  account_status TEXT DEFAULT 'pending' CHECK (account_status IN ('pending', 'approved', 'suspended')),
   created_at  TIMESTAMPTZ DEFAULT NOW()
 );
+
+ALTER TABLE public.profiles
+  ADD COLUMN IF NOT EXISTS account_status TEXT DEFAULT 'pending'
+  CHECK (account_status IN ('pending', 'approved', 'suspended'));
 
 -- ── 2. LISTINGS TABLE ──────────────────────────────────────────
 -- Stores all item listings (pending, approved, rejected)
@@ -60,12 +65,13 @@ CREATE TRIGGER listings_updated_at
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS TRIGGER AS $$
 BEGIN
-  INSERT INTO public.profiles (id, email, full_name, role)
+  INSERT INTO public.profiles (id, email, full_name, role, account_status)
   VALUES (
     NEW.id,
     NEW.email,
     COALESCE(NEW.raw_user_meta_data->>'full_name', ''),
-    'seller'
+    'seller',
+    'pending'
   )
   ON CONFLICT (id) DO NOTHING;
   RETURN NEW;
@@ -96,13 +102,13 @@ ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.listings  ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Public profiles are viewable" ON public.profiles;
-DROP POLICY IF EXISTS "Users can update own profile" ON public.profiles;
 DROP POLICY IF EXISTS "Users can insert own profile" ON public.profiles;
 DROP POLICY IF EXISTS "Admins can do everything on profiles" ON public.profiles;
 DROP POLICY IF EXISTS "Approved listings are public" ON public.listings;
 DROP POLICY IF EXISTS "Sellers can view own listings" ON public.listings;
 DROP POLICY IF EXISTS "Sellers can submit listings" ON public.listings;
 DROP POLICY IF EXISTS "Sellers can update own pending listings" ON public.listings;
+DROP POLICY IF EXISTS "Sellers can mark own approved listings sold" ON public.listings;
 DROP POLICY IF EXISTS "Admins can do everything" ON public.listings;
 
 -- PROFILES policies
@@ -110,16 +116,10 @@ DROP POLICY IF EXISTS "Admins can do everything" ON public.listings;
 CREATE POLICY "Public profiles are viewable"
   ON public.profiles FOR SELECT USING (true);
 
--- Users can only update their own profile
-CREATE POLICY "Users can update own profile"
-  ON public.profiles FOR UPDATE
-  USING (auth.uid() = id)
-  WITH CHECK (auth.uid() = id AND role = 'seller');
-
 -- Users can insert their own profile
 CREATE POLICY "Users can insert own profile"
   ON public.profiles FOR INSERT
-  WITH CHECK (auth.uid() = id);
+  WITH CHECK (auth.uid() = id AND role = 'seller' AND account_status = 'pending');
 
 -- LISTINGS policies
 -- Anyone (even unauthenticated shoppers) can read approved listings
@@ -135,12 +135,26 @@ CREATE POLICY "Sellers can view own listings"
 -- Logged-in sellers can insert listings
 CREATE POLICY "Sellers can submit listings"
   ON public.listings FOR INSERT
-  WITH CHECK (auth.uid() = seller_id);
+  WITH CHECK (
+    auth.uid() = seller_id
+    AND EXISTS (
+      SELECT 1 FROM public.profiles
+      WHERE id = auth.uid()
+        AND role = 'seller'
+        AND account_status = 'approved'
+    )
+  );
 
 -- Sellers can update only their own pending listings
 CREATE POLICY "Sellers can update own pending listings"
   ON public.listings FOR UPDATE
   USING (auth.uid() = seller_id AND status = 'pending');
+
+-- Sellers can mark their own approved live listing as sold by setting stock to 0
+CREATE POLICY "Sellers can mark own approved listings sold"
+  ON public.listings FOR UPDATE
+  USING (auth.uid() = seller_id AND status = 'approved')
+  WITH CHECK (auth.uid() = seller_id AND status = 'approved' AND stock = 0);
 
 -- !! IMPORTANT: Admin policy !!
 -- After running this SQL, go to:
@@ -169,6 +183,7 @@ CREATE INDEX IF NOT EXISTS listings_created_at_idx ON public.listings(created_at
 -- (Replace 'your@email.com' with your actual email)
 
 -- UPDATE public.profiles SET role = 'admin' WHERE email = 'your@email.com';
+-- UPDATE public.profiles SET account_status = 'approved' WHERE role = 'seller' AND account_status = 'pending';
 
 -- ══════════════════════════════════════════════════════════════
 -- DONE! Your database is ready.

@@ -89,6 +89,54 @@
   margin: 0;
 }
 
+.my-listing-note {
+  margin: 0.25rem 0 0;
+  color: var(--ghost);
+  font-family: var(--font-type);
+  font-size: 0.7rem;
+  letter-spacing: 0.5px;
+}
+
+.seller-admin-card {
+  background: var(--aged);
+  border: 1px solid var(--worn);
+  border-left: 4px solid var(--olive);
+  border-radius: var(--r);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.seller-admin-main {
+  flex: 1;
+  min-width: 180px;
+}
+
+.seller-status {
+  font-family: var(--font-type);
+  font-size: 0.7rem;
+  letter-spacing: 1px;
+  padding: 2px 8px;
+  border-radius: var(--r);
+}
+
+.seller-status-pending {
+  background: var(--tape);
+  color: var(--ink);
+}
+
+.seller-status-approved {
+  background: var(--olive);
+  color: #dde8c0;
+}
+
+.seller-status-suspended {
+  background: var(--blood);
+  color: #fff;
+}
+
 .delete-mark {
   font-family: var(--font-display);
   font-size: 2rem;
@@ -133,11 +181,68 @@
 }
 
 @media (max-width: 991px) {
+  .cd-nav {
+    position: sticky;
+    top: 0;
+  }
+
+  .cd-nav .container-fluid {
+    flex-wrap: wrap;
+  }
+
   .cd-nav .navbar-collapse {
     display: none !important;
+    flex-basis: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.85rem;
+    background: var(--ink);
+    border-top: 1px solid var(--ghost);
+    margin-top: 0.7rem;
+    padding-top: 0.85rem;
   }
 
   .cd-nav .navbar-collapse.show {
     display: flex !important;
+  }
+
+  .cd-nav-links,
+  .cd-nav-actions {
+    width: 100%;
+  }
+
+  .cd-nav-links .cd-link,
+  .cd-auth-btn {
+    width: 100%;
+    text-align: left;
+  }
+
+  .cd-dropdown-wrap {
+    width: 100%;
+  }
+
+  .cd-dropdown {
+    position: static;
+    display: block;
+    width: 100%;
+    max-height: 220px;
+    overflow-y: auto;
+    border-color: var(--ghost);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .cd-search-wrap,
+  .cd-search {
+    width: 100%;
+  }
+
+  .cd-search:focus {
+    width: 100%;
+  }
+
+  .seller-admin-card,
+  .my-listing-card {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }

@@ -1,7 +1,21 @@
 import { Product } from '../../models/Product';
 
-export function AdminView({ activeTab, pending, inventory, onTab, onAdd, onEdit, onDelete, onApprove, onReject }) {
+export function AdminView({
+  activeTab,
+  pending,
+  inventory,
+  sellers,
+  onTab,
+  onAdd,
+  onEdit,
+  onDelete,
+  onApprove,
+  onReject,
+  onApproveSeller,
+  onSuspendSeller,
+}) {
   const approved = inventory.filter((product) => product.status === 'approved');
+  const pendingSellers = sellers.filter((seller) => seller.account_status === 'pending');
   const totalStock = inventory.reduce((sum, product) => sum + product.stock, 0);
   const avgPrice = inventory.length ? Math.round(inventory.reduce((sum, product) => sum + product.price, 0) / inventory.length) : 0;
   const soldOut = approved.filter((product) => product.stock === 0).length;
@@ -11,16 +25,19 @@ export function AdminView({ activeTab, pending, inventory, onTab, onAdd, onEdit,
       <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
         <div>
           <h2 className="cd-section-title mb-1">ADMIN PANEL</h2>
-          <p className="cd-section-sub">Review submissions - Manage inventory</p>
+          <p className="cd-section-sub">Approve sellers - Review submissions - Manage inventory</p>
         </div>
         <button className="cd-btn-primary" onClick={onAdd}>+ ADD PIECE</button>
       </div>
       <div className="cd-tabs mb-4">
         <button className={`cd-tab ${activeTab === 'pending' ? 'active' : ''}`} onClick={() => onTab('pending')}>PENDING <span className="cd-tab-badge">{pending.length}</span></button>
+        <button className={`cd-tab ${activeTab === 'sellers' ? 'active' : ''}`} onClick={() => onTab('sellers')}>SELLERS <span className="cd-tab-badge">{pendingSellers.length}</span></button>
         <button className={`cd-tab ${activeTab === 'inventory' ? 'active' : ''}`} onClick={() => onTab('inventory')}>INVENTORY</button>
       </div>
       {activeTab === 'pending' ? (
         <PendingQueue submissions={pending} onApprove={onApprove} onReject={onReject} />
+      ) : activeTab === 'sellers' ? (
+        <SellerQueue sellers={sellers} onApproveSeller={onApproveSeller} onSuspendSeller={onSuspendSeller} />
       ) : (
         <InventoryTable
           products={inventory}
@@ -35,6 +52,41 @@ export function AdminView({ activeTab, pending, inventory, onTab, onAdd, onEdit,
           onDelete={onDelete}
         />
       )}
+    </div>
+  );
+}
+
+function SellerQueue({ sellers, onApproveSeller, onSuspendSeller }) {
+  if (!sellers.length) {
+    return (
+      <div className="cd-empty">
+        <p className="cd-empty-glyph">[ - ]</p>
+        <h4>NO SELLERS YET.</h4>
+        <p>Seller registrations will show here after OTP verification.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      {sellers.map((seller) => (
+        <div className="seller-admin-card" key={seller.id}>
+          <div className="seller-admin-main">
+            <p className="pending-name">{seller.displayName}</p>
+            <p className="pending-meta">{seller.email}</p>
+            <p className="pending-contact">Joined {seller.created_at ? new Date(seller.created_at).toLocaleDateString() : 'recently'}</p>
+          </div>
+          <span className={`seller-status seller-status-${seller.account_status}`}>{seller.account_status.toUpperCase()}</span>
+          <div className="d-flex gap-2 flex-wrap">
+            {seller.account_status !== 'approved' && (
+              <button className="btn-approve" onClick={() => onApproveSeller(seller.id)}>APPROVE</button>
+            )}
+            {seller.account_status !== 'suspended' && (
+              <button className="btn-reject" onClick={() => onSuspendSeller(seller.id)}>SUSPEND</button>
+            )}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

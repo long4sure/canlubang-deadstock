@@ -36,6 +36,19 @@ export function SellView({ user, onAuth, onSubmit, onToast }) {
     );
   }
 
+  if (!user.isApprovedSeller) {
+    return (
+      <div id="view-sell">
+        <div className="text-center py-5">
+          <p className="cd-empty-glyph">WAIT</p>
+          <h3 className="cd-section-title">SELLER APPROVAL PENDING.</h3>
+          <p className="cd-section-sub mb-4">Your account is verified, but an admin still needs to approve your seller access.</p>
+          <button className="cd-btn-ghost" onClick={() => onAuth()}>ACCOUNT</button>
+        </div>
+      </div>
+    );
+  }
+
   const update = (field, value) => setForm((current) => ({ ...current, [field]: value }));
 
   const choosePhoto = (index) => {
@@ -56,7 +69,7 @@ export function SellView({ user, onAuth, onSubmit, onToast }) {
       window.setTimeout(() => setProgress(0), 600);
     } catch (uploadError) {
       setProgress(0);
-      onToast('Upload failed. Check Cloudinary config.');
+      onToast('Upload failed. Please try another image.');
     }
   };
 
@@ -71,9 +84,9 @@ export function SellView({ user, onAuth, onSubmit, onToast }) {
       setError('Contact number, email, and Facebook URL are required.');
       return;
     }
-    if (uploadedPhotos.length < 3) {
+    if (uploadedPhotos.length < 1) {
       setMissing(true);
-      setError('Please upload at least 3 photos.');
+      setError('Please upload at least 1 photo.');
       return;
     }
 
@@ -114,17 +127,17 @@ export function SellView({ user, onAuth, onSubmit, onToast }) {
               <div className="col-md-4"><label className="cd-label">Condition</label><select className="cd-input" value={form.condition} onChange={(event) => update('condition', event.target.value)}>{conditions.map((item) => <option key={item}>{item}</option>)}</select></div>
               <div className="col-12"><label className="cd-label">Description</label><textarea className="cd-input" rows="3" value={form.description} onChange={(event) => update('description', event.target.value)} placeholder="Tell the story of this piece..." /></div>
             </div>
-            <h5 className="cd-form-section-label">PHOTOS <span className="cd-label-note">(minimum 3 - max 6 - via Cloudinary)</span></h5>
+            <h5 className="cd-form-section-label">PHOTOS <span className="cd-label-note">(minimum 1 - max 6)</span></h5>
             <div className="photo-upload-area">
               <div className="photo-slots">
                 {photos.map((photo, index) => (
-                  <button key={index} className={`photo-slot ${photo ? 'filled' : ''} ${missing && index < 3 && !photo ? 'required-empty' : ''}`} onClick={() => choosePhoto(index)}>
+                  <button key={index} className={`photo-slot ${photo ? 'filled' : ''} ${missing && index < 1 && !photo ? 'required-empty' : ''}`} onClick={() => choosePhoto(index)}>
                     {photo ? <><img src={photo} alt={`upload ${index + 1}`} /><span className="slot-remove" onClick={(event) => { event.stopPropagation(); setPhotos((current) => current.map((item, photoIndex) => photoIndex === index ? null : item)); }}>x</span></> : <span className="slot-add">+</span>}
-                    <span className="slot-num">{index < 3 ? '*' : index + 1}</span>
+                    <span className="slot-num">{index === 0 ? '*' : index + 1}</span>
                   </button>
                 ))}
               </div>
-              <p className="photo-hint">Click a slot to upload - At least 3 photos required - JPG / PNG / WEBP</p>
+              <p className="photo-hint">Click a slot to upload - At least 1 photo required - JPG / PNG / WEBP</p>
             </div>
             <input ref={fileRef} type="file" accept="image/*" className="d-none" onChange={uploadSelectedPhoto} />
             {progress > 0 && <div className="photo-progress"><div className="photo-progress-bar" style={{ width: `${progress}%` }} /></div>}

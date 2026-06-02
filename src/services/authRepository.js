@@ -53,6 +53,35 @@ export const authRepository = {
     return !error;
   },
 
+  async getSellers() {
+    const { data, error } = await ensureSupabase()
+      .from('profiles')
+      .select('*')
+      .eq('role', 'seller')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('[profiles:getSellers]', error.message);
+      return [];
+    }
+    return (data || []).map((row) => new SellerProfile(row));
+  },
+
+  async updateSellerStatus(userId, accountStatus) {
+    const { data, error } = await ensureSupabase()
+      .from('profiles')
+      .update({ account_status: accountStatus })
+      .eq('id', userId)
+      .select()
+      .single();
+
+    if (error) {
+      console.error('[profiles:updateSellerStatus]', error.message);
+      return null;
+    }
+    return data ? new SellerProfile(data) : null;
+  },
+
   onAuthChange(callback) {
     if (!supabase) return { data: { subscription: { unsubscribe() {} } } };
     return supabase.auth.onAuthStateChange((_event, session) => {

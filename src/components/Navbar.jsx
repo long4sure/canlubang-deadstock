@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Logo } from './Logo';
+import { categories as productCategories } from '../utils/forms';
 
-const categories = ['All', 'Tops', 'Bottoms', 'Outerwear', 'Dresses', 'Accessories'];
+const categories = ['All', ...productCategories];
 
 export function Navbar({ user, search, onNavigate, onSearch, onFilter, onLogout }) {
   const [open, setOpen] = useState(false);
@@ -32,6 +33,7 @@ export function Navbar({ user, search, onNavigate, onSearch, onFilter, onLogout 
           <div className="cd-nav-links">
             <button className="cd-link nav-button" onClick={() => go('home')}>SHOP</button>
             <button className="cd-link nav-button" onClick={() => go('sell')}>SELL</button>
+            {user && <button className="cd-link nav-button" onClick={() => go('mylistings')}>MY PIECES</button>}
             {user?.isAdmin && <button className="cd-link nav-button" onClick={() => go('admin')}>ADMIN</button>}
             <div className="cd-dropdown-wrap">
               <button className="cd-link nav-button">FILTER</button>
